@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+jinja2
+weasyprint
+python-dotenv
+pydantic[email]
+python-multipart
+aiosmtplib
+email-validator
+openpyxl

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Toros PRO v3</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #1E8449; --secondary: #145A32; }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .bg-toros { background-color: var(--primary); color: white; }
+        .btn-toros { background-color: var(--primary); color: white; }
+        .btn-toros:hover { background-color: var(--secondary); color: white; }
+        #loader { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(255,255,255,0.9); z-index: 9999; display: none; 
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .found-student { border-color: #198754 !important; background-color: #f8fff9; }
+        .logo-web { height: 60px; margin-right: 15px; border-radius: 8px; background: white; padding: 2px; }
+    </style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="spinner-border text-success" style="width: 3rem; height: 3rem;"></div>
+    <h5 class="mt-3 text-success">Procesando...</h5>
+</div>
+
+<div class="bg-toros py-3 mb-4 shadow">
+    <div class="container d-flex align-items-center">
+        <img src="/static/logo.png" alt="Logo Club Toros" class="logo-web">
+        <div>
+            <h1 class="h3 mb-0">Club Toros - Sistema PRO</h1>
+            <small>Gestión de Pagos y Facturación Electrónica</small>
+        </div>
+    </div>
+</div>
+
+<div class="container py-2">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-start border-5 border-success">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Recaudado (Activo)</h6>
+                    <h3 id="statAmount">$0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-start border-5 border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted">Transacciones Válidas</h6>
+                    <h3 id="statCount">0</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-3 bg-white p-2 rounded shadow-sm" id="pills-tab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pills-mensualidad"><i class="fas fa-calendar-alt me-2"></i>Mensualidad</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-evento"><i class="fas fa-trophy me-2"></i>Eventos</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-producto"><i class="fas fa-shopping-bag me-2"></i>Tienda</button></li>
+        <li class="nav-item ms-auto"><button class="nav-link text-secondary" data-bs-toggle="pill" data-bs-target="#pills-history"><i class="fas fa-history me-2"></i>Historial</button></li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+        
+        <div class="tab-pane fade show active" id="pills-mensualidad">
+            <div class="card shadow">
+                <div class="card-header bg-toros">Registro de Mensualidad</div>
+                <div class="card-body">
+                    <form id="form-mensualidad" onsubmit="submitPayment(event, '/payments')">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label>Tipo Doc</label>
+                                <select class="form-select" name="doc_type" required>
+                                    <option value="RC">Registro Civil</option><option value="TI">Tarjeta de Identidad</option><option value="CC">Cédula Ciudadanía</option><option value="CE">Cédula Extranjería</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label>Número (Autocompletar)</label>
+                                <input type="text" class="form-control" name="doc_number" required onblur="autoCompleteStudent(this, 'form-mensualidad')">
+                            </div>
+                            <div class="col-md-6">
+                                <label>Estudiante</label>
+                                <input type="text" class="form-control" name="student_name" required>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label>Acudiente</label><input type="text" class="form-control" name="guardian_name" required></div>
+                            <div class="col-md-6"><label>Email</label><input type="email" class="form-control" name="client_email" required></div>
+                            <div class="col-md-3"><label>Mes</label><select class="form-select" name="month"><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></div>
+                            <div class="col-md-3"><label>Valor</label><input type="number" class="form-control" name="amount" required></div>
+                            <div class="col-md-6"><label>Método</label><select class="form-select" name="payment_method"><option>Efectivo</option><option>Transferencia</option></select></div>
+                            <div class="col-md-12">
+                                <label>Observaciones (Opcional)</label>
+                                <textarea class="form-control" name="observation" rows="2" placeholder="Ej: Pago adelantado, abono parcial, etc."></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-toros w-100 mt-4">Registrar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-evento">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">Registro de Eventos</div>
+                <div class="card-body">
+                    <form id="form-evento" onsubmit="submitPayment(event, '/payments/extra')">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4"><label>Documento</label><input type="text" class="form-control" name="doc_number" required onblur="autoCompleteStudent(this, 'form-evento')"></div>
+                            <div class="col-md-8"><label>Estudiante</label><input type="text" class="form-control" name="student_name" required></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4"><label>Tipo</label><select class="form-select" name="event_type"><option>Campeonato</option><option>Salida Recreativa</option><option>Seminario</option></select></div>
+                            <div class="col-md-8"><label>Nombre Evento</label><input type="text" class="form-control" name="event_name" required></div>
+                            <input type="hidden" name="month" value="Evento">
+                            <div class="col-md-6"><label>Acudiente</label><input type="text" class="form-control" name="guardian_name" required></div>
+                            <div class="col-md-6"><label>Email</label><input type="email" class="form-control" name="client_email" required></div>
+                            <div class="col-md-6"><label>Valor</label><input type="number" class="form-control" name="amount" required></div>
+                            <div class="col-md-6"><label>Método</label><select class="form-select" name="payment_method"><option>Efectivo</option><option>Transferencia</option></select></div>
+                            <div class="col-md-12">
+                                <label>Observaciones (Opcional)</label>
+                                <textarea class="form-control" name="observation" rows="2" placeholder="Detalles adicionales del evento..."></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 mt-4 fw-bold">Registrar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-producto">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">Tienda</div>
+                <div class="card-body">
+                    <form id="form-producto" onsubmit="submitPayment(event, '/payments/product')">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4"><label>Documento</label><input type="text" class="form-control" name="doc_number" required onblur="autoCompleteStudent(this, 'form-producto')"></div>
+                            <div class="col-md-8"><label>Estudiante</label><input type="text" class="form-control" name="student_name" required></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label>Producto</label><select class="form-select" name="product_type"><option>Uniforme</option><option>Maleta</option><option>Moño</option><option>Termo</option></select></div>
+                            <div class="col-md-2"><label>Cant.</label><input type="number" class="form-control" name="quantity" value="1"></div>
+                            <div class="col-md-4"><label>Total</label><input type="number" class="form-control" name="amount" required></div>
+                            <input type="hidden" name="month" value="Compra">
+                            <div class="col-md-6"><label>Acudiente</label><input type="text" class="form-control" name="guardian_name" required></div>
+                            <div class="col-md-6"><label>Email</label><input type="email" class="form-control" name="client_email" required></div>
+                            <div class="col-md-6"><label>Método</label><select class="form-select" name="payment_method"><option>Efectivo</option><option>Transferencia</option></select></div>
+                            <div class="col-md-12">
+                                <label>Observaciones (Opcional)</label>
+                                <textarea class="form-control" name="observation" rows="2" placeholder="Talla, color, etc..."></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-info text-white w-100 mt-4 fw-bold">Registrar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-history">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="searchDoc" placeholder="Buscar por Documento de Identidad">
+                                <button class="btn btn-primary" onclick="searchHistory()"><i class="fas fa-search me-2"></i>Buscar</button>
+                            </div>
+                        </div>
+                        <div class="col-md-7 text-end">
+                            <button onclick="loadAllHistory()" class="btn btn-secondary me-2"><i class="fas fa-list me-2"></i>Ver Últimos 100</button>
+                            <a href="/api/export/excel" target="_blank" class="btn btn-success"><i class="fas fa-file-excel me-2"></i>Exportar Excel</a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Estudiante</th>
+                                    <th>Factura</th>
+                                    <th>Tipo</th>
+                                    <th>Detalle</th>
+                                    <th>Valor</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+                                <tr><td colspan="7" class="text-center text-muted">Use el buscador o el botón "Ver Últimos 100"</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    document.addEventListener('DOMContentLoaded', loadStats);
+
+    async function loadStats() {
+        try {
+            const res = await fetch('/api/dashboard');
+            const data = await res.json();
+            document.getElementById('statAmount').innerText = money.format(data.amount);
+            document.getElementById('statCount').innerText = data.count;
+        } catch(e) {}
+    }
+
+    async function autoCompleteStudent(input, formId) {
+        const val = input.value;
+        if(val.length < 4) return;
+        try {
+            const res = await fetch(`/api/students/search/${val}`);
+            const data = await res.json();
+            if(data.found) {
+                const f = document.getElementById(formId);
+                if(f.elements['student_name']) f.elements['student_name'].value = data.student_name;
+                if(f.elements['guardian_name']) f.elements['guardian_name'].value = data.guardian_name || '';
+                if(f.elements['client_email']) f.elements['client_email'].value = data.client_email;
+                if(f.elements['doc_type']) f.elements['doc_type'].value = data.doc_type;
+                input.classList.add('found-student');
+                Swal.mixin({toast: true, position: 'top-end', showConfirmButton: false, timer: 3000}).fire({icon: 'success', title: 'Alumno encontrado'});
+            } else {
+                input.classList.remove('found-student');
+            }
+        } catch(e) {}
+    }
+
+    async function submitPayment(e, url) {
+        e.preventDefault();
+        document.getElementById('loader').style.display = 'flex';
+        // FormData captura automáticamente el nuevo campo 'observation'
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        if(!data.doc_type) data.doc_type = "OTRO";
+        
+        try {
+            const res = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+            const r = await res.json();
+            if(res.ok) {
+                Swal.fire('Éxito', 'Registro completado', 'success').then(() => { window.open(r.download_url, '_blank'); e.target.reset(); loadStats(); });
+            } else throw new Error(r.detail);
+        } catch(err) { Swal.fire('Error', err.message, 'error'); } 
+        finally { document.getElementById('loader').style.display = 'none'; }
+    }
+
+    // Funciones de Historial (Sin cambios)
+    async function searchHistory() {
+        const doc = document.getElementById('searchDoc').value;
+        if(!doc) return Swal.fire('Info', 'Ingresa documento', 'info');
+        
+        const tbody = document.getElementById('historyBody');
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Buscando...</td></tr>';
+        
+        try {
+            const res = await fetch(`/api/history/student/${doc}`);
+            if(!res.ok) throw new Error("No hay registros activos para este alumno");
+            const data = await res.json();
+            
+            tbody.innerHTML = '';
+            data.history.forEach(h => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${h.fecha}</td>
+                        <td>${h.estudiante}</td>
+                        <td>${h.factura}</td>
+                        <td><span class="badge bg-secondary">${h.tipo}</span></td>
+                        <td>${h.detalle}</td>
+                        <td>${money.format(h.valor)}</td>
+                        <td>
+                            <a href="/download/${h.pdf}" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fas fa-file-pdf"></i></a>
+                            <button onclick="deleteRecord('${h.invoice_id}')" class="btn btn-sm btn-outline-secondary ms-1" title=\"Eliminar\"><i class=\"fas fa-trash-alt\"></i></button>
+                        </td>
+                    </tr>`;
+            });
+        } catch(e) { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${e.message}</td></tr>`; }
+    }
+
+    async function loadAllHistory() {
+        const tbody = document.getElementById('historyBody');
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Cargando últimos registros...</td></tr>';
+        
+        try {
+            const res = await fetch('/api/history/all');
+            const data = await res.json();
+            
+            tbody.innerHTML = '';
+            if(data.history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No hay registros.</td></tr>';
+                return;
+            }
+
+            data.history.forEach(h => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${h.fecha}</td>
+                        <td class="fw-bold">${h.estudiante}</td>
+                        <td>${h.factura}</td>
+                        <td><span class="badge bg-secondary">${h.tipo}</span></td>
+                        <td>${h.detalle}</td>
+                        <td>${money.format(h.valor)}</td>
+                        <td>
+                            <a href="/download/${h.pdf}" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fas fa-file-pdf"></i></a>
+                            <button onclick="deleteRecord('${h.invoice_id}')" class="btn btn-sm btn-outline-secondary ms-1" title=\"Eliminar\"><i class=\"fas fa-trash-alt\"></i></button>
+                        </td>
+                    </tr>`;
+            });
+        } catch(e) { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Error cargando lista</td></tr>`; }
+    }
+
+    async function deleteRecord(id) {
+        const c = await Swal.fire({title: '¿Eliminar registro?', text: "Esto no borrará el PDF pero anulará el pago en el sistema.", icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Sí, eliminar'});
+        if(c.isConfirmed) {
+            const res = await fetch(`/api/payments/${id}`, {method: 'DELETE'});
+            if(res.ok) { Swal.fire('Eliminado', '', 'success'); loadAllHistory(); loadStats(); }
+            else Swal.fire('Error', 'No se pudo eliminar', 'error');
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura Club Toros - {{ invoice_id }}</title>
+    <style>
+        @page { size: A4; margin: 0; }
+        body { font-family: 'Helvetica', Arial, sans-serif; margin: 0; padding: 0; color: #333; background-color: #fff; }
+        .header-bar { background-color: #1E8449; height: 15px; width: 100%; }
+        .content { padding: 40px; }
+        
+        .header-table { width: 100%; margin-bottom: 40px; }
+        .header-table td { vertical-align: middle; }
+        
+        .brand-name { color: #1E8449; font-size: 32px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; margin-left: 15px; }
+        .invoice-title { text-align: right; color: #666; font-size: 14px; text-transform: uppercase; }
+        .invoice-number { text-align: right; color: #1E8449; font-size: 24px; font-weight: bold; }
+
+        .info-section { width: 100%; margin-bottom: 30px; border-bottom: 2px solid #f2f2f2; padding-bottom: 20px; }
+        .info-box { width: 50%; vertical-align: top; }
+        .label { color: #888; font-size: 10px; text-transform: uppercase; margin-bottom: 5px; }
+        .value { font-size: 13px; font-weight: bold; }
+
+        table.items { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table.items th { background-color: #1E8449; color: white; padding: 12px; text-align: left; font-size: 11px; text-transform: uppercase; }
+        table.items td { padding: 15px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+
+        .totals-table { width: 35%; margin-left: auto; margin-top: 30px; }
+        .total-row td { padding: 8px 0; }
+        .total-label { text-align: right; color: #666; padding-right: 15px; }
+        .total-amount { text-align: right; font-size: 18px; font-weight: bold; color: #1E8449; }
+
+        .footer { position: absolute; bottom: 40px; width: 100%; text-align: center; font-size: 10px; color: #aaa; }
+        .stamp { border: 2px solid #1E8449; color: #1E8449; display: inline-block; padding: 5px 15px; border-radius: 5px; font-weight: bold; transform: rotate(-5deg); opacity: 0.7; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header-bar"></div>
+    <div class="content">
+        <table class="header-table">
+            <tr>
+                <td style="width: 120px;">
+                    <img src="logo.png" style="width: 100px; height: auto;">
+                </td>
+                <td>
+                    <div class="brand-name">CLUB TOROS</div>
+                    <div style="font-size: 12px; color: #666; margin-left: 15px;">Formación Deportiva Profesional</div>
+                </td>
+                <td>
+                    <div class="invoice-title">Comprobante Electrónico</div>
+                    <div class="invoice-number">{{ invoice_id }}</div>
+                    <div style="text-align: right; font-size: 12px;">Fecha: {{ date }}</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="info-section">
+            <tr>
+                <td class="info-box">
+                    <div class="label">Facturado a:</div>
+                    <div class="value">{{ student_name }}</div>
+                    <div class="label" style="margin-top:10px;">Acudiente:</div>
+                    <div class="value">{{ guardian_name }}</div>
+                </td>
+                <td class="info-box">
+                    <div class="label">Contacto:</div>
+                    <div class="value">{{ client_email }}</div>
+                    <div class="label" style="margin-top:10px;">Método de Pago:</div>
+                    <div class="value">{{ payment_method }}</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>Descripción del Concepto</th>
+                    <th style="text-align: center;">Mes / Detalle</th>
+                    <th style="text-align: right;">Precio Unitario</th>
+                    <th style="text-align: right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>Servicios Deportivos</strong><br>
+                        <span style="font-size: 11px; color: #666;">{{ observation or 'Pago de servicios de formación' }}</span>
+                    </td>
+                    <td style="text-align: center;">{{ month }}</td>
+                    <td style="text-align: right;">{{ formatted_amount }}</td>
+                    <td style="text-align: right;">{{ formatted_amount }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="totals-table">
+            <tr class="total-row">
+                <td class="total-label">Subtotal</td>
+                <td style="text-align: right; font-weight: bold;">{{ formatted_amount }}</td>
+            </tr>
+            <tr class="total-row" style="border-top: 2px solid #1E8449;">
+                <td class="total-label" style="font-weight: bold; color: #333;">TOTAL PAGADO</td>
+                <td class="total-amount">{{ formatted_amount }}</td>
+            </tr>
+        </table>
+
+        <div style="text-align: center;">
+            <div class="stamp">PAGADO</div>
+        </div>
+    </div>
+
+    <div class="footer">Este documento es un comprobante de pago electrónico emitido por el sistema del CLUB TOROS.</div>
+</body>
+</html>
